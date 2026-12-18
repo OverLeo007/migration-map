@@ -2,21 +2,36 @@
 
 ## Migration Map
 
-The [interactive topic map](docs/migration_map.md) runs as a static site.
-The public demo uses invented messages and counts. No GPU or archive is required.
+[Open the demo / Открыть демо](https://overleo007.github.io/migration-map/) ·
+[Как читать карту](docs/migration_map.md) · [Локальный анализ](docs/migration_map_research.md)
+
+The static demo uses invented messages, topics and counts. No GPU or archive is required.
+For a fresh build, check out `codex/migration-map-mvp` and follow the commands below.
 
 В [интерактивной карте](docs/migration_map.md) можно выбрать месяц, площадку
 и способ учёта повторов. Все данные демо вымышлены. Для сборки нужны Python
-3.11+ и Node.js 24 с npm. В корне клона выполните команды
+3.11+ и Node.js 24 с npm. При первой сборке npm скачивает зависимости.
+В корне ветки `codex/migration-map-mvp` выполните команды
 
 ```bash
 python scripts/build_map.py
+python scripts/export_local_map.py --out ../Migration-Map.html
 python -m http.server 8080 --bind 127.0.0.1 --directory map-ui/dist
 ```
 
 Откройте [локальную карту](http://127.0.0.1:8080/migration-map/).
 Выберите «Жильё», затем «Залог за жильё» и переключите площадку.
-Для остановки сервера нажмите Ctrl+C.
+Для остановки сервера нажмите Ctrl+C. Файл `../Migration-Map.html` можно
+открыть двойным щелчком без сети. Сохраняйте его вне Git.
+
+Демо читает [вымышленный сценарий](examples/migration_map/prompts.csv).
+После правки сценария соберите сайт в чистом каталоге. Версия видна внизу карты.
+Для отдельного анализа исходный CSV содержит `datetime` с часовым поясом,
+`author`, `group` и `comment`. Площадка задаётся в описании файла.
+При добавлении данных повторите импорт и назначение по сохранённой модели,
+сверьте общий расчёт, затем откройте новую локальную версию.
+Знаменатель доли включает сообщения без темы. Доли описывают выгрузку,
+по ним нельзя судить о числе мигрантов или уровне жизни.
 
 ## EN
 

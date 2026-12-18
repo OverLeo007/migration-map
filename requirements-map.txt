@@ -1,0 +1,16 @@
+# Local analysis. Install torch for the target device first.
+charset-normalizer==3.5.3
+duckdb==2.0.1
+ftfy==6.3.1
+joblib==1.6.0
+numpy==2.3.5
+pandas==2.3.3
+psutil==7.2.2
+pyarrow==26.0.1
+PyYAML==6.0.5
+safetensors==0.8.0
+scikit-learn==1.7.2
+scipy==1.18.1
+sentence-transformers==5.2.3
+torch==2.8.0
+transformers==4.57.6

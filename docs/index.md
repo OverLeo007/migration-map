@@ -2,6 +2,8 @@
 
 [Migration Map / Карта обсуждений](migration_map.md) — standalone static demo and data contract / автономное демо и формат данных.
 
+[Local topic analysis / Анализ сообщений](migration_map_research.md) — import, modelling and updates / импорт, сравнение моделей и обновление.
+
 ## EN
 
 Start here if you are new to the repository:

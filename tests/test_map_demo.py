@@ -9,7 +9,7 @@ from src.migration_map.demo import demo_map
 
 def site(tmp_path: Path) -> Path:
     assets = tmp_path / "assets"
-    assets.mkdir()
+    assets.mkdir(parents=True)
     for name in (
         "index-abc.js",
         "index-abc.css",
@@ -37,6 +37,22 @@ def test_map_demo_versions_periods_and_abstention():
         assert {row["platform"] for row in data["series"]} == {"telegram", "youtube"}
     assert a["mapVersion"] != b["mapVersion"] and a["topics"] == b["topics"]
     assert a["series"] == b["series"]
+
+
+def test_offline_demo_has_only_inline_assets_and_refuses_a_modified_site(tmp_path):
+    from src.migration_map.offline import export_html
+
+    dist = tmp_path / "dist"
+    root = site(dist / "migration-map")
+    (dist / "manifest.json").write_bytes(canonical(manifest(root, "demo-A")))
+    out = export_html(dist, tmp_path / "demo.html")
+    content = out.read_text(encoding="utf-8")
+    assert 'id="offline-map"' in content and '"source":"synthetic"' in content
+    assert "default-src 'none'" in content and " src=" not in content
+    (root / "assets" / "index-abc.js").write_bytes(b"modified")
+    with pytest.raises(ValueError):
+        export_html(dist, tmp_path / "demo.html")
+    assert out.read_text(encoding="utf-8") == content
 
 
 @pytest.mark.parametrize(
@@ -72,7 +88,9 @@ def test_wrong_target_version_and_changed_file_stop_transfer(tmp_path):
         verify(root, expected)
 
 
-@pytest.mark.parametrize("name", [".env", "debug.log", "assets/index-abc.js.map", "assets/private.json"])
+@pytest.mark.parametrize(
+    "name", [".env", "debug.log", "assets/index-abc.js.map", "assets/private.json"]
+)
 def test_extra_file_stops_transfer(tmp_path, name):
     root = site(tmp_path)
     (root / name).touch()

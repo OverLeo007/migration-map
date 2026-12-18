@@ -98,7 +98,7 @@ h1 { font-size: clamp(29px, 2.4vw, 40px); font-weight: 800; letter-spacing: -.04
 .months>button { width: 27px; height: 32px; border-radius: 6px }
 .ticks { display: flex; gap: 2px; flex: 1; overflow-x: auto; padding: 4px }
 .ticks button { min-width: 42px; flex: 1; padding: 9px 5px; font-size: 13px; font-weight: 700; border-radius: 9px }
-.ticks .empty { color: #687578; text-decoration: underline dotted; text-underline-offset: 4px }
+.ticks .empty:not([aria-pressed=true]) { color: #687578; text-decoration: underline dotted; text-underline-offset: 4px }
 .details { padding: 26px 26px 20px; align-self: stretch }
 .kicker { font-size: 13px; color: var(--muted); font-weight: 650; gap: 7px }
 .kicker i { width: 10px; height: 10px; border-radius: 100% }
@@ -200,6 +200,16 @@ dialog::backdrop { background: #15292d72; backdrop-filter: blur(3px) }
   .example { margin-top: 15px }
   footer { gap: 7px 13px; padding-bottom: 15px }
   .dialogbody { padding: 18px }
+}
+@media (max-width: 360px) {
+  .brand { font-size: 15px }
+  .brand svg { width: 25px; height: 25px }
+  .selector select { font-size: 11px; padding-left: 7px; padding-right: 20px }
+  .selector svg { right: 6px; width: 13px }
+  .ticks button { min-width: 30px; font-size: 10px; padding-inline: 0 }
+  .months>button { width: 18px }
+  .island-label { max-width: 98px; font-size: 12px }
+  .chart { gap: 2px }
 }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation: none !important; transition: none !important }

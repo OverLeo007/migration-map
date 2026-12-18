@@ -1,0 +1,39 @@
+# Independent message-level experiment. No dataset-specific thresholds.
+random_state: 42
+stability_seed: 73
+language: ru
+min_text_length: 5
+chunk_size: 50000
+sample:
+  telegram: 50000
+  youtube: 10000
+split_percent: [70, 15, 15]
+annotation:
+  independent_labels: false
+  pairs_per_split: 100
+  rule: "One subtopic requires the same object and intent. A price and a deadline are different intents."
+  pair_source: "50 lexical neighbours and 50 random pairs within each split, unlabelled"
+method:
+  candidates: [18, 24]
+  n_init: 3
+  max_iter: 100
+  distance: euclidean
+  threshold: "95th percentile of nonzero validation nearest-centre distances"
+  quantile: 0.95
+  k_rule: "highest mean validation stability times coverage across both methods, then smaller k"
+  method_rule: "highest validation adjusted Rand index on jointly assigned texts times coverage, then lower fit and inference cost"
+  tfidf:
+    max_features: 40000
+    min_df: 3
+    max_df: 0.55
+    ngram_range: [1, 2]
+    sublinear_tf: true
+    norm: l2
+  minilm:
+    model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+    revision: e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+    normalize_embeddings: true
+    batch_candidates: [32, 64, 128]
+    vector_chunk: 4096
+    precision: float32
+    max_seq_length: 128

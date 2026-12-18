@@ -46,8 +46,10 @@ export function Islands({topics, roots, area, row, selected, onOpen, onBack}: Pr
     })
     observer.observe(ref.current!)
     return () => observer.disconnect()
-  }, [])
+  }, [area])
   const visible = area ? topics.filter(t => t.parent === area.id) : roots
+  const top = Math.min(...visible.map(t => t.y))
+  const bottom = Math.max(...visible.map(t => t.y))
   const factor = Math.min(size.w * .27, size.h * .51)
   return <section className="canvas" aria-label="Интерактивная карта">
     <div className="maptop">
@@ -65,12 +67,20 @@ export function Islands({topics, roots, area, row, selected, onOpen, onBack}: Pr
         const radius = Math.sqrt(n / row.total) * factor * (area ? 1.32 : 1)
         const compact = size.w < 525
         const x = compact ? .07 + .86*t.x : .045 + .91*t.x
-        const y = .04 + .92*t.y
+        // Keep headroom for the question without moving any topic when filters change.
+        const y = area && top !== bottom ? .35 + .47 * (t.y - top) / (bottom - top) : .04 + .92*t.y
+        const intensity = Math.min(1, Math.sqrt(n / row.total) * 1.8)
+        const ink = `color-mix(in srgb, ${color} ${60 + intensity * 40}%, #e1ece9)`
         return <button key={t.id} data-topic={t.id} className={"island" + (active ? " active" : "")}
-          aria-pressed={active} onClick={() => onOpen(t)}
+          aria-pressed={active} onClick={e => {
+            onOpen(t)
+            if (!t.parent && e.detail === 0) requestAnimationFrame(() => {
+              ref.current?.querySelector<HTMLButtonElement>(".island")?.focus({ preventScroll: true })
+            })
+          }}
           style={{left: (100*x) + "%", top: (100*y) + "%", color}}>
           {n > 0 && <span className="hit" style={{width: 1.65*radius, height: 1.65*radius}}/>}
-          {n > 0 && <Terrain radius={radius} seed={i * 1.6} color={color} active={active}/>}
+          {n > 0 && <Terrain radius={radius} seed={i * 1.6} color={ink} active={active}/>}
           <span className="island-label"><b>{t.title}</b><span>{share(n, row)}</span></span>
           {t.parent && active && <span className="tip"><span>Пример вопроса</span>{t.example}</span>}
         </button>

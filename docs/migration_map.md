@@ -3,7 +3,8 @@
 ## Standalone demo
 
 With Python 3.11+ and Node.js 24 including npm, run the two commands in the
-[README](../README.md#migration-map). The build uses a locked dependency tree
+[README](../README.md#migration-map) for a local HTTP server or export a single
+offline HTML file. The build uses a locked dependency tree
 and a small [fictional scenario](../examples/migration_map/prompts.csv).
 It requires network access to npm on first use. All site assets are local.
 No research dataset, API, credentials, Python packages or GPU are needed.
@@ -42,6 +43,10 @@ Use the public demo only to explore the interface.
 проверенный сайт в `map-ui/build-previous.zip`. Для проверки реальных данных
 понадобятся отдельные выгрузки с полями `datetime`, `author`, `group`, `comment`.
 Площадку задаёт источник. Команда сборки демо не принимает рабочие файлы.
+Порядок [локального анализа](migration_map_research.md) описан отдельно.
+Если вы изменили исходные вопросы или координаты демо, перенесите старый
+`map-ui/dist` в отдельную папку перед сборкой. Защита от подмены старой
+сборки остановит перезапись каталога с другим эталоном.
 
 ## Формат карты 1
 
@@ -61,6 +66,11 @@ Use the public demo only to explore the interface.
 При нулевом знаменателе доля не определена. Режим выборки поддерживает
 только `all`. Все темы и подсказки публичного демо вымышлены.
 
+Проект и источник данных отделены от компонентов карты. Сейчас браузер
+читает статический JSON или встроенную в HTML копию. Для многопользовательской
+версии потребуются проверка прав, отдельные хранилища и очередь расчётов.
+Обработка корпуса, выбор модели и импорт выполняются вне сайта.
+
 ## Проверки
 
 Для тестов дополнительно установите pytest и Playwright. После сборки выполните
@@ -75,4 +85,5 @@ python scripts/check_map.py --version demo-1.0
 [Браузерный сценарий](../scripts/check_map.py) использует отдельный профиль,
 проверяет повторную загрузку и четыре ширины экрана. Если Chrome уже установлен,
 можно пропустить установку Chromium и добавить `--channel chrome` к последней команде.
-В pull request этот сценарий работает на машине GitHub.
+В pull request этот сценарий работает на машине GitHub. Второе задание
+проверяет импорт, кеш, назначения и обновления на вымышленных строках без GPU.

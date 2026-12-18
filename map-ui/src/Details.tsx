@@ -8,8 +8,11 @@ function Difference({ n, prev, selected, topics, row }: {
   const old = count(prev, selected, topics)
   const pp = 100 * (n / row.total - old / prev.total)
   const delta = n - old
+  const change = (Math.abs(pp) < .005 ? 0 : pp).toLocaleString("ru-RU", {
+    minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero",
+  })
   return <div className="difference">
-    <strong>{pp >= .05 ? "+" : ""}{decimal(Math.abs(pp) < .05 ? 0 : pp)} п. п.</strong>
+    <strong>{change} п. п.</strong>
     <span>{delta > 0 ? "+" : ""}{fmt(delta)} сообщ.</span>
     <span>за месяц{row.partial || prev.partial ? " *" : ""}</span>
   </div>
@@ -46,7 +49,7 @@ export function Details({ color, selected, root, topics, series, row, onOpen, on
           return <button key={c.month} title={hint} aria-label={hint} aria-pressed={row.month === c.month}
             onClick={() => onPeriod(c.month)}>
             <span className="barwrapper">
-              {c.total ? <i style={{height: (values[i]/max*100) + "%", backgroundColor: color}}/> : <span>–</span>}
+              {c.total ? <i style={{height: (values[i]/max*100) + "%", minHeight: values[i] ? 2 : 0, backgroundColor: color}}/> : <span>–</span>}
             </span>
             <small>{label(c.month, true)}{c.partial ? "*" : ""}</small>
           </button>

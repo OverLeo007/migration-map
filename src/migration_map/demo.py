@@ -8,7 +8,9 @@ from pathlib import Path
 
 from .contract import FORMAT, MODES, PLATFORMS, validate
 
-FIXTURES = Path(__file__).resolve().parents[2] / "examples" / "migration_map" / "prompts.csv"
+FIXTURES = (
+    Path(__file__).resolve().parents[2] / "examples" / "migration_map" / "prompts.csv"
+)
 VERSIONS = ("demo-A", "demo-B", "demo-1.0")
 MONTHS = tuple(f"2026-{m:02}" for m in range(1, 8))
 ROOTS = {
@@ -25,7 +27,12 @@ CHILD_POSITIONS = [(0.24, 0.38), (0.73, 0.36), (0.5, 0.76)]
 def _occurrences(rows: list[dict], platform: str, i: int):
     for j, prompt in enumerate(rows):
         for n in range(int(prompt[platform].split()[i])):
-            record = (f"{MONTHS[i]}-08T10:{j:02}:{n:02}Z", f"actor{n}", "a", prompt["question"])
+            record = (
+                f"{MONTHS[i]}-08T10:{j:02}:{n:02}Z",
+                f"actor{n}",
+                "a",
+                prompt["question"],
+            )
             yield record
             if (j + n + i) % 7 == 0:
                 yield record
@@ -48,7 +55,9 @@ def _totals(rows: list[dict], platform: str, i: int, mode: str) -> dict:
         "partial": i == len(MONTHS) - 1,
         "total": len(keys),
         "unassigned": counts["unknown"],
-        "counts": {key: counts[key] for key in by_question.values() if key != "unknown"},
+        "counts": {
+            key: counts[key] for key in by_question.values() if key != "unknown"
+        },
     }
 
 
@@ -59,7 +68,11 @@ def demo_map(version: str) -> dict:
         rows = list(csv.DictReader(handle))
     topics = []
     for key, (title, x, y) in ROOTS.items():
-        topics.append({"id": key, "parent": None, "title": title, "x": x, "y": y, "example": None})
+        if version == "demo-1.0" and key == "papers":
+            x, y = 0.73, 0.31
+        topics.append(
+            {"id": key, "parent": None, "title": title, "x": x, "y": y, "example": None}
+        )
         children = [r for r in rows if r["parent"] == key]
         for row, (cx, cy) in zip(children, CHILD_POSITIONS, strict=True):
             topics.append(
@@ -82,7 +95,12 @@ def demo_map(version: str) -> dict:
         "coverage": "months",
         "method": "fixture",
         "topics": topics,
-        "series": [_totals(rows, p, i, m) for i in range(len(MONTHS)) for p in PLATFORMS for m in MODES],
+        "series": [
+            _totals(rows, p, i, m)
+            for i in range(len(MONTHS))
+            for p in PLATFORMS
+            for m in MODES
+        ],
     }
     validate(data)
     return data
