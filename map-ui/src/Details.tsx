@@ -24,14 +24,15 @@ type Props = {
 }
 
 export function Details({ color, selected, root, topics, series, row, onOpen, onPeriod }: Props) {
-  const subs = topics.filter(t => t.parent === root.id)
+  const children = topics.filter(t => t.parent === root.id)
+  const subs = children.length ? children : topics
   const n = count(row, selected, topics)
   const values = series.map(c => c.total ? count(c, selected, topics) / c.total : 0)
   const max = Math.max(.001, ...values)
   return <aside aria-label="Карточка темы" className="panel details">
     <div aria-live="polite">
       <div className="kicker"><i style={{ backgroundColor: color }}/>
-        {selected.parent ? <button onClick={() => onOpen(root)}>{root.title} <ChevronRight size={14}/></button> : "Область"}
+        {selected.parent ? <button onClick={() => onOpen(root)}>{root.title} <ChevronRight size={14}/></button> : children.length ? "Область" : "Тема"}
         {selected.parent && "Подтема"}
       </div>
       <h2>{selected.title}</h2>
@@ -56,7 +57,7 @@ export function Details({ color, selected, root, topics, series, row, onOpen, on
         })}
       </div>
     </div>
-    <div className="section-title"><h3>{selected.parent ? "В этой области" : "Подтемы"}</h3><span>Доля всех</span></div>
+    <div className="section-title"><h3>{!children.length ? "Все темы" : selected.parent ? "В этой области" : "Подтемы"}</h3><span>Доля всех</span></div>
     <div className="subtopics">
       {subs.map(t => <button key={t.id} onClick={() => onOpen(t)} aria-pressed={t.id === selected.id}>
         <span>{t.title}</span><b>{row.total ? share(count(row, t, topics), row) : "—"}</b><ArrowRight size={15}/>

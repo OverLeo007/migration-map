@@ -39,6 +39,7 @@ function Lookup({ topics, open }: {topics: Topic[], open(t: Topic): void}) {
 
 function About({data}: {data: Atlas}) {
   const ref = useRef<HTMLDialogElement>(null)
+  const aggregate = data.source === "aggregate"
   return <>
     <button className="textbtn" onClick={() => ref.current?.showModal()}><BookOpen size={17}/>Как читать карту</button>
     <dialog aria-label="Как читать карту" ref={ref} onClick={e => {if (e.target === e.currentTarget) ref.current?.close()}}>
@@ -46,21 +47,34 @@ function About({data}: {data: Atlas}) {
         <div className="section-title"><h2>Как читать карту</h2>
           <button autoFocus onClick={() => ref.current?.close()} aria-label="Закрыть"><X size={20}/></button>
         </div>
-        <p><b>{data.source === "synthetic" ? "Вымышленные данные. " : "Локальная выгрузка. "}</b>
+        {aggregate ? <>
+          <p><b>Данные из выгрузки за май–ноябрь 2025 года.</b> Учтены сообщения после очистки.
+            Модель MiniLM и KMeans отнесли каждое сообщение к ближайшей подтеме или оставили без темы.
+            Названия и объединение в шесть областей выбраны вручную. Точность на независимой разметке не измерялась.</p>
+          <h3>Какие данные открыты</h3>
+          <p>В каждой опубликованной категории за месяц встречается не меньше 10 разных обозначений авторов.
+            Разные обозначения могут принадлежать одному человеку. Для YouTube показаны только шесть крупных тем.
+            Тексты и сведения об участниках в карту не включены.</p>
+          <p>Полнота сбора неизвестна. За 27 октября в выгрузке YouTube нет записей.
+            Это не означает, что в этот день никто не писал.</p>
+        </> : <p><b>{data.source === "synthetic" ? "Вымышленные данные. " : "Локальная выгрузка. "}</b>
           {data.source === "synthetic" ? "Числа, темы и вопросы придуманы для показа. Модель здесь не обучалась." :
-            "Модель сопоставляет текст с ближайшим центром. Если вектор пуст или расстояние больше порога, текст остаётся без темы. Названия и объединение подтем выбраны вручную. В одной подтеме могут быть разные сюжеты. Вопросы придуманы для пояснения."}</p>
+            "Модель сопоставляет текст с ближайшим центром. Если вектор пуст или расстояние больше порога, текст остаётся без темы. Названия и объединение подтем выбраны вручную. В одной подтеме могут быть разные сюжеты. Вопросы придуманы для пояснения."}</p>}
         <h3>Размер, цвет и положение</h3>
         <p>Чем выше доля, тем больше область и насыщеннее её цвет. Оттенок помогает различить области.
           В пределах одной версии положение закреплено.
-          Расстояния условны. Нажмите на область, затем на подтему. Esc вернёт общий вид.</p>
+          Расстояния условны. Нажмите на область{aggregate ? " для просмотра динамики. В Telegram доступны подтемы" : ", затем на подтему"}. Esc вернёт общий вид.</p>
         <h3>Знаменатель и динамика</h3>
         <p>Доля учитывает все сообщения выбранной площадки за месяц UTC, включая сообщения без темы.
           Изменение доли показано в процентных пунктах. Звёздочка означает неполный месяц.
           Прочерк на графике означает отсутствие данных.</p>
         <h3>Повторы</h3>
+        {aggregate ? <p>«Все записи» учитывают каждое вхождение. В Telegram режим «С учётом зеркала»
+          объединяет совпадения времени, автора и текста в одной паре групп. Происхождение совпадений
+          пока неизвестно. В YouTube показаны все записи, включая повторы.</p> :
         <p>«Все записи» сохраняют каждое вхождение. «Без точных копий» оставляет одно совпадение времени, автора,
           группы и текста. «С учётом зеркала» дополнительно объединяет совпадения между двумя группами Telegram.
-          Это гипотеза о повторной выгрузке.</p>
+          Это гипотеза о повторной выгрузке.</p>}
         <p>Доли описывают эту выгрузку. По ним нельзя оценить число людей или уровень жизни.</p>
         <small>{methods[data.method]} · {data.mapVersion} · формат {data.formatVersion}</small>
       </div>
@@ -97,8 +111,19 @@ export function App({ data }: { data: Atlas }) {
   const row = series.find(c => c.month === month)!
   const root = roots.find(t => t.id === (selected.parent || selected.id))!
   const synthetic = data.source === "synthetic"
+  const aggregate = data.source === "aggregate"
+  const overviewOnly = aggregate && platform === "youtube"
+  const topics = overviewOnly ? roots : data.topics
+  function changePlatform(next: Platform) {
+    if (aggregate && next === "youtube") {
+      select(root)
+      zoom(undefined)
+      setMode("all")
+    }
+    setPlatform(next)
+  }
   function open(t: Topic) {
-    zoom(t.parent ? roots.find(p => p.id === t.parent) : t)
+    if (!overviewOnly) zoom(t.parent ? roots.find(p => p.id === t.parent) : t)
     select(t)
   }
   function back() { zoom(undefined); select(root) }
@@ -107,7 +132,7 @@ export function App({ data }: { data: Atlas }) {
   return <main onKeyDown={e => { if (e.key === "Escape" && !(e.target as HTMLElement).closest("dialog")) back() }}>
     <header>
       <Brand/>
-      <span className={"badge " + (synthetic ? "synthetic" : "")}>{synthetic ? "Вымышленные данные" : "Локальная выгрузка"}</span>
+      <span className={"badge " + (synthetic ? "synthetic" : "")}>{synthetic ? "Вымышленные данные" : aggregate ? "Данные выгрузки" : "Локальная выгрузка"}</span>
       <div className="topactions"><About data={data}/><button className="textbtn" onClick={reset}><RotateCcw size={16}/>Сбросить</button></div>
     </header>
     <div className="intro">
@@ -117,32 +142,38 @@ export function App({ data }: { data: Atlas }) {
       <div className="controls">
         <div className="switch" role="group" aria-label="Площадка">
           {(["telegram", "youtube"] as Platform[]).map(p =>
-            <button key={p} aria-pressed={p === platform} onClick={() => setPlatform(p)}>
+            <button key={p} aria-pressed={p === platform} onClick={() => changePlatform(p)}>
               {p === "telegram" ? <Send size={16}/> : <Video size={17}/>}{platforms[p]}
             </button>)}
         </div>
+        {overviewOnly ? <div className="scope">Все записи · 6 тем</div> :
         <label className="selector"><span>Повторы</span><select aria-label="Повторы" value={mode}
           disabled={data.coverage === "sample"} onChange={e => setMode(e.target.value as Mode)}>
-          {Object.entries(modes).map(([m,title]) => <option key={m} value={m}>{title}</option>)}
-        </select><ChevronDown size={16}/></label>
-        <Lookup topics={data.topics} open={open}/>
+          {Object.entries(modes).filter(([m]) => !aggregate || m !== "exact")
+            .map(([m,title]) => <option key={m} value={m}>{title}</option>)}
+        </select><ChevronDown size={16}/></label>}
+        <Lookup key={platform} topics={topics} open={open}/>
       </div>
     </div>
     <div className="layout">
       <div className="panel graphic">
-        <Islands topics={data.topics} roots={roots} row={row} selected={selected} area={area} onOpen={open} onBack={back}/>
+        <Islands topics={topics} roots={roots} row={row} selected={selected} area={area} onOpen={open} onBack={back}/>
         <Timeline series={series} row={row} onPeriod={setPeriod}/>
       </div>
-      <Details topics={data.topics} color={palette[roots.indexOf(root) % palette.length]} selected={selected}
+      <Details topics={topics} color={palette[roots.indexOf(root) % palette.length]} selected={selected}
         root={root} series={series} row={row} onOpen={open} onPeriod={setPeriod}/>
     </div>
     <footer>
-      <div><Check size={15}/><span>{data.coverage === "sample" ? "Доли в выборке" : "Все доступные записи выбранных месяцев"}
+      <div><Check size={15}/><span>{aggregate ? "Выгрузка за май–ноябрь 2025 · UTC" : data.coverage === "sample" ? "Доли в выборке" : "Все доступные записи выбранных месяцев"}
         {synthetic && " · вымышленный пример"}</span></div>
       <span>{row.total ? <>После фильтров <b>{fmt(row.total)}</b> · без темы <b>{fmt(row.unassigned)}</b></> : "Нет данных"}</span>
       {series.some(c => c.partial) && <span>* Неполный месяц</span>}
       <span>{methods[data.method]} · {data.mapVersion}</span>
     </footer>
+    {aggregate && <p className="scope-note">{overviewOnly ?
+      "На YouTube небольшие подтемы объединены в шесть тем. В подсчёт включены повторы." :
+      "В Telegram можно сравнить доли до и после объединения возможных повторов в двух группах."}
+      {" "}В каждой категории за месяц — минимум 10 разных обозначений авторов.</p>}
   </main>
 }
 

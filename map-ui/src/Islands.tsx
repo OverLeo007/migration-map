@@ -48,6 +48,7 @@ export function Islands({topics, roots, area, row, selected, onOpen, onBack}: Pr
     return () => observer.disconnect()
   }, [area])
   const visible = area ? topics.filter(t => t.parent === area.id) : roots
+  const overviewOnly = topics.length === roots.length
   const top = Math.min(...visible.map(t => t.y))
   const bottom = Math.max(...visible.map(t => t.y))
   const factor = Math.min(size.w * .27, size.h * .51)
@@ -82,16 +83,17 @@ export function Islands({topics, roots, area, row, selected, onOpen, onBack}: Pr
           {n > 0 && <span className="hit" style={{width: 1.65*radius, height: 1.65*radius}}/>}
           {n > 0 && <Terrain radius={radius} seed={i * 1.6} color={ink} active={active}/>}
           <span className="island-label"><b>{t.title}</b><span>{share(n, row)}</span></span>
-          {t.parent && active && <span className="tip"><span>Пример вопроса</span>{t.example}</span>}
+          {t.parent && t.example && active && <span className="tip"><span>Пример вопроса</span>{t.example}</span>}
         </button>
       })}
     </div>
     <div className="mapbottom">
-      <span><ArrowUpRight size={16}/>{area ? "Откройте подтему" : "Выберите область, чтобы увидеть подтемы"}</span>
-      <div className="zoom">
+      <span><ArrowUpRight size={16}/>{overviewOnly ? "Выберите тему, чтобы увидеть динамику" :
+        area ? "Откройте подтему" : "Выберите область, чтобы увидеть подтемы"}</span>
+      {!overviewOnly && <div className="zoom">
         <button aria-label="Приблизить выбранную область" disabled={!!area || !row.total} onClick={() => onOpen(selected)}><Plus size={17}/></button>
         <button aria-label="Вернуться к общему виду" disabled={!area} onClick={onBack}><Minus size={17}/></button>
-      </div>
+      </div>}
     </div>
   </section>
 }

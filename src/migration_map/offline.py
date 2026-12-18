@@ -37,6 +37,18 @@ def export_html(dist: Path, output: Path, snapshot: Path | None = None) -> Path:
             or evidence["map_sha256"] != manifest["files"]["map.json"]
         ):
             raise ValueError("Expected a verified local run")
+    source = (
+        "Вымышленные данные" if data["source"] == "synthetic" else "Локальная выгрузка"
+    )
+    atomic(dest, _page(dist, canonical(data), source))
+    return dest
+
+
+def _page(dist: Path, payload: bytes, source: str) -> bytes:
+    """Render a validated payload with scripts and fonts from a checked build."""
+    site = dist / "migration-map"
+    expected = load_json(dist / "manifest.json")
+    verify(site, expected)
     assets = expected["files"]
 
     def name_for(extension):
@@ -56,14 +68,10 @@ def export_html(dist: Path, output: Path, snapshot: Path | None = None) -> Path:
         raise ValueError("Unsafe inline resource")
     licenses = html.escape((site / "licenses.txt").read_text(encoding="utf-8"))
     embedded = (
-        canonical(data)
-        .decode()
+        payload.decode()
         .replace("<", r"\u003c")
         .replace(">", r"\u003e")
         .replace("&", r"\u0026")
-    )
-    source = (
-        "Вымышленные данные" if data["source"] == "synthetic" else "Локальная выгрузка"
     )
     body = f"""<!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
@@ -75,5 +83,4 @@ def export_html(dist: Path, output: Path, snapshot: Path | None = None) -> Path:
 <script id="offline-map" type="application/json">{embedded}</script>
 <script type="module">{js}</script></body></html>
 """
-    atomic(dest, body.encode())
-    return dest
+    return body.encode()

@@ -2,7 +2,7 @@ export type Topic = {
   id: string
   parent: string | null
   title: string
-  example: string | null
+  example?: string | null
   x: number
   y: number
 }
@@ -19,16 +19,15 @@ export type Cell = {
 }
 export type Atlas = {
   formatVersion: number
-  projectId: string
-  datasetId: string
-  runId: string
   mapVersion: string
-  source: "synthetic" | "local"
   method: "fixture" | "tfidf" | "minilm"
   coverage: "months" | "sample"
   series: Cell[]
   topics: Topic[]
-}
+} & (
+  | { source: "synthetic" | "local", projectId: string, datasetId: string, runId: string }
+  | { source: "aggregate" }
+)
 export interface DataSource { load(): Promise<Atlas> }
 
 export const staticFiles: DataSource = {
@@ -55,7 +54,7 @@ export function label(month: string, short = false) {
   return text[0].toUpperCase() + text.slice(1)
 }
 export function count(row: Cell, topic: Topic, topics: Topic[]): number {
-  return topic.parent ? row.counts[topic.id] : topics.reduce(
+  return Object.hasOwn(row.counts, topic.id) ? row.counts[topic.id] : topics.reduce(
     (n, child) => n + (child.parent === topic.id ? row.counts[child.id] : 0), 0,
   )
 }
