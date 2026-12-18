@@ -17,3 +17,27 @@ tmp_write_check/*
 !tmp_write_check/.gitkeep
 
 DS/
+
+# Migration Map keeps research data outside this repository.
+map-ui/node_modules/
+map-ui/dist/
+map-ui/.vite/
+map-ui/build-*/
+map-ui/build-previous.zip
+map-private/
+*.parquet
+*.duckdb*
+*.sqlite*
+*.joblib
+*.safetensors
+*.pem
+*.key
+.env
+.env.*
+*_comments_*.csv
+comments_*.zip
+*.pptx
+*.npy
+*.npz
+*.pkl
+.ruff_cache/

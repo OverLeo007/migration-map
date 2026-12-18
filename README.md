@@ -1,5 +1,23 @@
 # Migration Research Stand
 
+## Migration Map
+
+The [interactive topic map](docs/migration_map.md) runs as a static site.
+The public demo uses invented messages and counts. No GPU or archive is required.
+
+В [интерактивной карте](docs/migration_map.md) можно выбрать месяц, площадку
+и способ учёта повторов. Все данные демо вымышлены. Для сборки нужны Python
+3.11+ и Node.js 24 с npm. В корне клона выполните команды
+
+```bash
+python scripts/build_map.py
+python -m http.server 8080 --bind 127.0.0.1 --directory map-ui/dist
+```
+
+Откройте [локальную карту](http://127.0.0.1:8080/migration-map/).
+Выберите «Жильё», затем «Залог за жильё» и переключите площадку.
+Для остановки сервера нажмите Ctrl+C.
+
 ## EN
 
 ### Project Scope

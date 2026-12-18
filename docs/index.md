@@ -1,5 +1,7 @@
 # Documentation Index / Индекс документации
 
+[Migration Map / Карта обсуждений](migration_map.md) — standalone static demo and data contract / автономное демо и формат данных.
+
 ## EN
 
 Start here if you are new to the repository:
