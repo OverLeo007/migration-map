@@ -1,3 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 map-ui/index.html text eol=lf
+docs/local_review.md text eol=lf

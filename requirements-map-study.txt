@@ -1,0 +1,14 @@
+# Optional dependencies for the private study only. Use with requirements-map.txt.
+bertopic==0.17.4
+umap-learn==0.5.9.post2
+pynndescent==0.5.13
+numba==0.62.1
+llvmlite==0.45.1
+hdbscan==0.8.41
+plotly==6.5.0
+narwhals==2.13.0
+pymorphy3==2.0.6
+pymorphy3-dicts-ru==2.4.417150.4580142
+dawg2-python==0.9.0
+networkx==3.7
+playwright==1.66.0

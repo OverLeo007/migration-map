@@ -3,7 +3,15 @@
 ## Migration Map
 
 [Open the demo / Открыть демо](https://overleo007.github.io/migration-map/) ·
-[Как читать карту](docs/migration_map.md) · [Локальный анализ](docs/migration_map_research.md)
+[Карта исследования](https://overleo007.github.io/migration-map/research/) ·
+[Как читать карту](docs/migration_map.md) · [Локальный анализ](docs/migration_map_research.md) ·
+[Вклады, поиск и деревья тем](docs/local_study.md)
+
+На карте исследования доступны месячные итоги Telegram и YouTube за май–ноябрь
+2025 года. Вопросы внутри подтем, просмотр оригиналов и сравнение деревьев
+работают в локальной версии с отдельным сервером. В репозитории есть
+[код исследования](src/migration_map/local/) и [протокол проверки](docs/local_review.md).
+Исходные сообщения, модели и заполненные листы хранятся на компьютере исследователя.
 
 The static demo uses invented messages, topics and counts. No GPU or archive is required.
 For a fresh build, check out `codex/migration-map-mvp` and follow the commands below.

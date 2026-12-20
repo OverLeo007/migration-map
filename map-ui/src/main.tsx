@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useRef, useState, type ComponentType } from "react"
 import { createRoot } from "react-dom/client"
 import { BookOpen, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, RotateCcw, Search, Send, Video, X } from "lucide-react"
 import { staticFiles, methods, modes, platforms, fmt, label, palette, type Atlas, type Cell, type Mode, type Platform, type Topic } from "./data"
@@ -99,14 +99,17 @@ function Timeline({ row, series, onPeriod }: {row: Cell, series: Cell[], onPerio
   </div>
 }
 
-export function App({ data }: { data: Atlas }) {
+export type Extension = ComponentType<{row: Cell, selected: Topic, setMode(m: Mode): void}>
+
+export function App({ data, Study }: { data: Atlas, Study?: Extension }) {
   const roots = data.topics.filter(t => !t.parent)
   const initial = data.series.filter(c => !c.partial && c.total && c.platform === "telegram").at(-1) || data.series[0]
   const [month, setPeriod] = useState(initial.month)
   const [platform, setPlatform] = useState<Platform>("telegram")
   const [mode, setMode] = useState<Mode>("all")
-  const [selected, select] = useState(roots[0])
-  const [area, zoom] = useState<Topic>()
+  const start = Study ? data.topics.find(t => t.id === "t03") || roots[0] : roots[0]
+  const [selected, select] = useState(start)
+  const [area, zoom] = useState<Topic | undefined>(roots.find(t => t.id === start.parent))
   const series = data.series.filter(c => c.platform === platform && c.mode === mode).sort((a,b) => a.month.localeCompare(b.month))
   const row = series.find(c => c.month === month)!
   const root = roots.find(t => t.id === (selected.parent || selected.id))!
@@ -161,8 +164,11 @@ export function App({ data }: { data: Atlas }) {
         <Timeline series={series} row={row} onPeriod={setPeriod}/>
       </div>
       <Details topics={topics} color={palette[roots.indexOf(root) % palette.length]} selected={selected}
-        root={root} series={series} row={row} onOpen={open} onPeriod={setPeriod}/>
+        root={root} series={series} row={row} onOpen={open} onPeriod={setPeriod}
+        studyLink={import.meta.env.MODE === "study" && Study ? (selected.id==="t03" && platform==="telegram" && ["2025-10","2025-11"].includes(month)
+          ? "Вклады и примеры" : "Сообщения и поиск") : undefined}/>
     </div>
+    {Study && <Study row={row} selected={selected} setMode={setMode}/>}
     <footer>
       <div><Check size={15}/><span>{aggregate ? "Выгрузка за май–ноябрь 2025 · UTC" : data.coverage === "sample" ? "Доли в выборке" : "Все доступные записи выбранных месяцев"}
         {synthetic && " · вымышленный пример"}</span></div>
@@ -178,8 +184,12 @@ export function App({ data }: { data: Atlas }) {
 }
 
 const mount = createRoot(document.getElementById("root")!)
-staticFiles.load().then(data => {
+async function load() {
+  if (import.meta.env.MODE === "study") return (await import("./Study")).loadStudy()
+  return {data: await staticFiles.load(), Study: undefined}
+}
+load().then(({data, Study}) => {
   if (data.formatVersion !== 1 || !data.series?.length || !data.topics?.length) throw new Error("format")
-  mount.render(<App data={data}/>)
+  mount.render(<App data={data} Study={Study}/>)
 }).catch(() => mount.render(<main role="alert"><h1>Карта не загрузилась</h1>
   <p>Проверьте файл map.json и откройте каталог карты через HTTP или автономную копию.</p></main>))

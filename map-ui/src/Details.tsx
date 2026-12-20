@@ -19,11 +19,12 @@ function Difference({ n, prev, selected, topics, row }: {
 }
 
 type Props = {
+  studyLink?: string,
   color: string, selected: Topic, root: Topic, topics: Topic[], series: Cell[], row: Cell,
   onOpen(t: Topic): void, onPeriod(m: string): void,
 }
 
-export function Details({ color, selected, root, topics, series, row, onOpen, onPeriod }: Props) {
+export function Details({ color, selected, root, topics, series, row, onOpen, onPeriod, studyLink }: Props) {
   const children = topics.filter(t => t.parent === root.id)
   const subs = children.length ? children : topics
   const n = count(row, selected, topics)
@@ -40,6 +41,7 @@ export function Details({ color, selected, root, topics, series, row, onOpen, on
         {!!row.total && <span data-testid="fraction">{fmt(n)} из {fmt(row.total)}<br/>сообщений</span>}
       </div>
       <Difference n={n} row={row} selected={selected} topics={topics} prev={previous(series, row)}/>
+      {studyLink && <button className="textbtn" onClick={()=>document.getElementById("study")?.scrollIntoView()}>{studyLink}<ArrowRight size={16}/></button>}
     </div>
     {selected.example && <div className="example"><span><MessageCircleQuestion size={15}/>Пример вопроса</span>{selected.example}</div>}
     <div className="chartblock">
