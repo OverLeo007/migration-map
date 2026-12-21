@@ -1,4 +1,4 @@
-"""Closed map contract. Only released, synthetic fixtures can pass the public gate."""
+"""Validate the local topic map before packaging it."""
 
 from __future__ import annotations
 
@@ -47,14 +47,13 @@ def _label(value: str, limit: int) -> bool:
     )
 
 
-def validate(data: dict, *, public: bool = False) -> None:
+def validate(data: dict) -> None:
     _fields(data, META)
     _check(type(data["formatVersion"]) is int and data["formatVersion"] == FORMAT, "Unknown map format")
     for field in ("projectId", "datasetId", "runId", "mapVersion"):
         _check(isinstance(data[field], str) and ID.fullmatch(data[field]) is not None, "Invalid map ID")
-    synthetic = data["source"] == "synthetic"
-    _check(synthetic or data["source"] == "local", "Unknown source")
-    _check(data["method"] in (("fixture",) if synthetic else ("tfidf", "minilm")), "Invalid method")
+    _check(data["source"] == "local", "Unknown source")
+    _check(data["method"] in ("tfidf", "minilm"), "Invalid method")
     _check(data["coverage"] in ("months", "sample"), "Unknown coverage")
     _check(isinstance(data["topics"], list) and isinstance(data["series"], list), "Expected arrays")
     roots, children = set(), {}
@@ -109,15 +108,11 @@ def validate(data: dict, *, public: bool = False) -> None:
             )
             if platform == "youtube" and b == "mirror":
                 _check(lo["total"] == hi["total"], "Invalid mirror platform")
-    if public:
-        from .demo import demo_map
-
-        _check(synthetic and canonical(data) == canonical(demo_map(data["mapVersion"])), "Unapproved demo")
 
 
-def read_map(path: Path, *, public: bool = False) -> dict:
+def read_map(path: Path) -> dict:
     raw = path.read_bytes()
     data = json.loads(raw)
-    validate(data, public=public)
+    validate(data)
     _check(raw == canonical(data), "Map encoding or duplicate fields")
     return data

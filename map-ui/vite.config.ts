@@ -1,7 +1,7 @@
 import { defineConfig } from "vite"
 
 export default defineConfig({
-  base: "/migration-map/",
+  base: "./",
   publicDir: false,
-  build: { assetsInlineLimit: 0, sourcemap: false },
+  build: { rolldownOptions: { input: "src/main.tsx" }, modulePreload: false, assetsInlineLimit: 0, sourcemap: false },
 })

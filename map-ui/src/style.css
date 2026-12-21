@@ -28,7 +28,6 @@ header, .brand, .topactions, .intro, .controls, .maptop, .mapbottom, .timeline, 
 header { height: 80px; gap: 20px; border-bottom: 1px solid var(--line) }
 .brand { gap: 11px; font-size: 21px; font-weight: 800; letter-spacing: -.9px }
 .badge { padding: 6px 11px; font-size: 12px; font-weight: 750; color: #095e57; background: #dcefe9; border-radius: 7px }
-.synthetic { color: #83550b; background: #faedce }
 .topactions { gap: 26px; margin-left: auto }
 .textbtn, .back { font-size: 14px; font-weight: 700; min-height: 36px }
 .textbtn:hover,.back:hover,.kicker button:hover { color: var(--green); text-decoration: underline }
@@ -37,9 +36,6 @@ h1 { font-size: clamp(29px, 2.4vw, 40px); font-weight: 800; letter-spacing: -.04
 .intro p { margin-top: 9px; font-size: 14px; color: var(--muted) }
 .intro p span { padding: 0 3px }
 .controls { gap: 10px; font-size: 14px; font-weight: 700 }
-.scope,.scope-note { color: var(--muted); font-size: 13px }
-.scope { text-align: center; padding-inline: 5px }
-.scope-note { margin: 12px 0; line-height: 1.6 }
 .switch,.selector,.lookup { height: 48px; display: flex; align-items: center; border: 1px solid #dce3e2; background: white; border-radius: 12px }
 .switch { padding: 4px; gap: 1px }
 .switch button { border-radius: 8px; padding: 0 15px; height: 100% }
@@ -88,10 +84,6 @@ h1 { font-size: clamp(29px, 2.4vw, 40px); font-weight: 800; letter-spacing: -.04
 .island-label span { font-size: .86em; font-weight: 680 }
 .island:hover .island-label,.island:focus-visible .island-label { background: #ffffffeb; box-shadow: 0 4px 19px #26383c16 }
 .active .island-label { box-shadow: 0 4px 19px #08312a14; background: #ffffffed }
-.tip { position: absolute; bottom: calc(100% + 15px); padding: 11px 15px; border-radius: 14px; font-size: 13px; width: 206px;
-  color: white; font-weight: 650; background: var(--dark); box-shadow: 0 5px 16px #163a3c1f; text-align: left; pointer-events: none }
-.tip:after { content: ""; border: 7px solid transparent; border-top-color: var(--dark); position: absolute; top: 100%; left: calc(50% - 7px) }
-.tip span { display: block; font-size: 10px; color: #b7e5d7; margin-bottom: 4px }
 .nodata { display: grid; align-content: center; gap: 10px; width: min(80%, 350px); height: 100%; margin: auto; text-align: center; color: var(--muted); font-size: 15px }
 .nodata strong { font-size: 23px; color: var(--dark) }
 .timeline { padding: 18px 22px; border-top: 1px solid var(--line); gap: 20px; justify-content: space-between }
@@ -112,8 +104,6 @@ h2 { font-size: 27px; letter-spacing: -.035em; font-weight: 800; margin: 6px 0 1
 .stat>span { font-size: 13px; line-height: 1.35; color: var(--muted) }
 .difference { gap: 9px; row-gap: 3px; margin-top: 10px; font-weight: 650; font-size: 12px; color: var(--muted); flex-wrap: wrap }
 .difference strong { padding: 4px 7px; border-radius: 5px; color: #006558; background: #e0f3ed }
-.example { padding: 14px 15px; background: #eff6f5; color: var(--dark); border-radius: 13px; font-size: 15px; font-weight: 700; margin-top: 15px }
-.example span { display: flex; gap: 7px; margin-bottom: 4px; align-items: center; font-size: 12px; color: #24665d }
 .chartblock { margin: 22px 0 19px; padding: 20px 0 16px; border-block: 1px solid var(--line) }
 .section-title { justify-content: space-between; gap: 8px }
 h3 { font-size: 15px; font-weight: 800; letter-spacing: -.02em }
@@ -160,7 +150,7 @@ dialog::backdrop { background: #15292d72; backdrop-filter: blur(3px) }
   .details>.section-title { grid-row: 1; align-self: start }
   .chartblock { grid-column: 1; margin: 0; border-bottom: 0 }
   .subtopics { grid-row: 1 / span 3; margin-top: 30px; align-content: start }
-  .example { grid-column: 1; margin: 0 }
+
   header { gap: 12px }
   .topactions { gap: 15px }
   .timeline { flex-direction: row; padding: 15px 20px }
@@ -190,7 +180,6 @@ dialog::backdrop { background: #15292d72; backdrop-filter: blur(3px) }
   .maptop,.mapbottom { padding: 0 13px; min-height: 51px; font-size: 11px }
   .mapbottom>span { max-width: 68% }
   .island-label { font-size: 13px; padding: 6px 5px; max-width: 106px; min-width: 63px; gap: 2px }
-  .tip { width: 146px; font-size: 11px; padding: 9px 11px }
   .timeline { flex-direction: column; padding: 12px 7px 8px; gap: 5px }
   .date { font-size: 14px }
   .ticks { gap: 1px }
@@ -200,7 +189,7 @@ dialog::backdrop { background: #15292d72; backdrop-filter: blur(3px) }
   .details { display: block; padding: 20px }
   .chartblock { margin: 19px 0; border-bottom: 1px solid var(--line) }
   .subtopics { margin-top: 10px }
-  .example { margin-top: 15px }
+
   footer { gap: 7px 13px; padding-bottom: 15px }
   .dialogbody { padding: 18px }
 }

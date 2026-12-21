@@ -1,15 +1,10 @@
-from pathlib import Path
-from uuid import uuid4
-
 from src.config import PipelineConfig
 from src.data_loader import load_csv
 from src.preprocess import preprocess_chunk
 
 
-def test_youtube_malformed_csv_loads_and_preprocesses():
-    work_dir = Path("tmp_write_check") / uuid4().hex
-    path = work_dir / "youtube_comments_12.25.csv"
-    path.parent.mkdir(parents=True, exist_ok=True)
+def test_youtube_malformed_csv_loads_and_preprocesses(tmp_path):
+    path = tmp_path / "youtube_comments_12.25.csv"
     path.write_text(
         "datetime,author,group,comment\n"
         '"2025-12-07T08:08:22Z,@author,video123,""Comment, with comma and quotes"""\n'

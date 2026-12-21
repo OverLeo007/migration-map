@@ -4,30 +4,20 @@ import { fmt, label, modes, platforms, type Atlas, type Cell, type Mode } from "
 import type { Extension } from "./main"
 import { Explorer, type Tree } from "./Tree"
 import "./study.css"
+import { browse, revealText, propose, initData } from "./offline"
 
 type Contribution = {id:number, counts:number[], change:number, shares:(number|null)[], pp:number|null, flip:boolean}
 type Slice = {rows:Contribution[], total:number[], topic:number[], pp:number|null}
 type Stratum = {count:number[], rates:(number|null)[], pp:number|null, within:number|null, composition:number|null}
-type Init = {
+export type Init = {
   atlas: Atlas, trees:Tree[], strata: Record<Mode, {pair:Stratum, other:Stratum}>,
-  study:{terms:Record<string,{words:string[]}>, slices:Record<Mode,Slice>}
+  study:{threshold:number,terms:Record<string,{words:string[]}>, slices:Record<Mode,Slice>}
 }
-type Filters = Pick<Cell,"platform"|"month"|"mode"> & {topic:string, question:number|null}
-type Options = {offset?:number, query?:string, method?:string, similar?:string, copies?:string}
+export type Filters = Pick<Cell,"platform"|"month"|"mode"> & {topic:string, question:number|null}
+export type Options = {offset?:number, query?:string, method?:string, similar?:string, copies?:string}
 type Item = {ref:string, preview:string, occurrences:number, cluster:number, question:number|null,
   distance:number, threshold:number, qDistance:number|null, qThreshold:number}
-type Results = {items:Item[], messages:number, unique:number, total:number, ms:number}
-const session = location.hash.slice(1)
-async function request<T>(action:string, fields:object = {}):Promise<T> {
-  const reply = await fetch("/api", {
-    method:"POST", cache:"no-store", credentials:"omit", redirect:"error", referrerPolicy:"no-referrer",
-    headers:{"Content-Type":"application/json","X-Local-Session":session},
-    body:JSON.stringify({action,...fields}),
-  })
-  if (!reply.ok) throw new Error("local")
-  return reply.json()
-}
-
+export type Results = {items:Item[], messages:number, unique:number, total:number, ms:number}
 function num(v:number|null, digits=3, sign=true) {
   return v == null ? "Нет данных" : v.toLocaleString("ru-RU", {
     minimumFractionDigits:digits,maximumFractionDigits:digits,signDisplay:sign?"exceptZero":"auto",
@@ -41,8 +31,8 @@ function questionName(c:number, study:Init["study"]) {
   return c<0 ? "Без уточнения" : study.terms[c]?.words.slice(0,4).join(" · ") || "Группа "+(c+1)
 }
 
-function Record({item, filters, init, go, copies}:{
-  item:Item, filters:Filters, init:Init, go:(o:Options)=>void, copies:boolean
+function Record({item, init, go, copies}:{
+  item:Item, init:Init, go:(o:Options)=>void, copies:boolean
 }) {
   const [raw,setRaw] = useState("")
   const [notice,setNotice] = useState("")
@@ -53,16 +43,16 @@ function Record({item, filters, init, go, copies}:{
   async function reveal() {
     if (raw) { setRaw(""); return }
     setPending(true)
-    try { setRaw((await request<{text:string}>("reveal",{filters,ref})).text) }
-    catch { setNotice("Не удалось проверить исходный файл. Оригинал скрыт.") }
+    try { setRaw(await revealText(ref)) }
+    catch { setNotice("Не удалось прочитать оригинал из HTML.") }
     finally { setPending(false) }
   }
   async function correct() {
     setPending(true)
     try {
-      await request("propose",{filters,ref,scope,target})
-      setNotice("Предложение записано для этой версии. Итоги карты сохранены.")
-    } catch { setNotice("Не удалось записать предложение.") }
+      propose(ref, scope, target)
+      setNotice("Предложение сохранено в этом браузере. Подсчёты карты не изменились.")
+    } catch { setNotice("Браузер не разрешил сохранить предложение локально.") }
     finally { setPending(false) }
   }
   return <article className="record">
@@ -105,9 +95,10 @@ function Messages({initial, init, close}:{initial:Filters,init:Init,close:()=>vo
   const [query,setQuery] = useState("")
   const [method,setMethod] = useState("minilm")
   const [history,setHistory] = useState<Options[]>([{}])
-  const [result,setResult] = useState<Results>()
-  const [failed,setFailed] = useState(false)
+  const [reply, setReply] = useState<{opts:Options, result?:Results, failed?:boolean}>()
   const opts = history.at(-1)!
+  const result = reply?.opts === opts ? reply.result : undefined
+  const failed = reply?.opts === opts && reply.failed
   const offset = opts.offset || 0
   useEffect(()=>{
     const d = dialog.current!
@@ -116,11 +107,9 @@ function Messages({initial, init, close}:{initial:Filters,init:Init,close:()=>vo
   },[])
   useEffect(()=>{
     let live = true
-    setResult(undefined)
-    setFailed(false)
-    request<Results>("browse",{filters,options:opts}).then(r=>{
-      if (live) { setResult(r); dialog.current?.scrollTo(0,0) }
-    }).catch(()=>{if(live)setFailed(true)})
+    browse(filters,opts).then(r=>{
+      if (live) { setReply({opts, result:r}); dialog.current?.scrollTo(0,0) }
+    }).catch(()=>{if(live)setReply({opts, failed:true})})
     return ()=>{live=false}
   },[filters,opts])
   function go(o:Options) { setHistory([...history,{method,...o}]) }
@@ -155,12 +144,12 @@ function Messages({initial, init, close}:{initial:Filters,init:Init,close:()=>vo
     <div className="recordActions">
       {history.length>1 && <button onClick={()=>setHistory(history.slice(0,-1))}><ChevronLeft size={16}/>К списку</button>}
       <button onClick={close}>К карточке</button>
-      {result && <small role="status">{fmt(result.messages)} сообщений · {fmt(result.unique)} разных текстов · {result.ms} мс на сервере</small>}
+      {result && <small role="status">{fmt(result.messages)} сообщений · {fmt(result.unique)} разных текстов · {result.ms} мс в браузере</small>}
     </div>
-    {failed ? <p role="alert">Запрос недоступен. Проверьте локальный запуск и фильтры.</p> :
-      !result ? <p role="status">Идёт поиск. Первый запуск загружает модель с диска.</p> :
+    {failed ? <p role="alert">Запрос недоступен. Проверьте запрос и дождитесь полной загрузки файла.</p> :
+      !result ? <p role="status">Идёт поиск. При первом поиске браузер читает индекс из HTML.</p> :
       !result.items.length ? <p>Нет подходящих сообщений.</p> : <>
-        {result.items.map(item=><Record key={item.ref} {...{item,filters,init,go}} copies={!!opts.copies}/>)}
+        {result.items.map(item=><Record key={item.ref} {...{item,init,go}} copies={!!opts.copies}/>)}
         {result.total>10 && <div className="recordActions">
           <button disabled={offset===0} onClick={()=>page(-10)}><ChevronLeft size={16}/>Назад</button>
           <span>{offset+1}–{offset+result.items.length} из {fmt(result.total)}</span>
@@ -210,7 +199,7 @@ function Questions({init,row,open,setMode}:{init:Init,row:Cell,open:(q:number|nu
 }
 
 export async function loadStudy() {
-  const init = await request<Init>("init")
+  const init = await initData()
   const Study:Extension = ({row,selected,setMode})=>{
     const [active,show] = useState<Filters>()
     const {platform,month,mode}=row

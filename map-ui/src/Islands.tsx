@@ -83,7 +83,6 @@ export function Islands({topics, roots, area, row, selected, onOpen, onBack}: Pr
           {n > 0 && <span className="hit" style={{width: 1.65*radius, height: 1.65*radius}}/>}
           {n > 0 && <Terrain radius={radius} seed={i * 1.6} color={ink} active={active}/>}
           <span className="island-label"><b>{t.title}</b><span>{share(n, row)}</span></span>
-          {t.parent && t.example && active && <span className="tip"><span>Пример вопроса</span>{t.example}</span>}
         </button>
       })}
     </div>

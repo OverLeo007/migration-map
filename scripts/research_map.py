@@ -1,4 +1,4 @@
-"""Run one stage of the private, offline experiment. Never called by the demo build."""
+"""Run one stage of the private, offline experiment."""
 
 from __future__ import annotations
 

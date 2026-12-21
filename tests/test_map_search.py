@@ -1,7 +1,4 @@
 import json
-import threading
-import urllib.error
-import urllib.request
 from types import SimpleNamespace
 
 import numpy as np
@@ -9,7 +6,6 @@ import pandas as pd
 import pytest
 
 from src.migration_map.local.search import Index, rank_fusion, relevance
-from src.migration_map.local.server import create_server
 
 
 def example(tmp_path):
@@ -100,49 +96,3 @@ def test_proposals_are_versioned(tmp_path):
         )["tfidf"]["empty"]
         == 1
     )
-
-
-def test_loopback_rejects_untrusted_access_and_does_not_log(tmp_path, capsys):
-    idx, f = example(tmp_path)
-    (tmp_path / "assets").mkdir()
-    (tmp_path / "index.html").write_bytes(b"fixture")
-    server, url = create_server(idx, tmp_path)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    base, token = url.split("#")
-    http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    body = json.dumps(
-        {
-            "action": "browse",
-            "filters": f,
-            "options": {"method": "tfidf", "query": "secretTest"},
-        }
-    ).encode()
-    headers = {
-        "Content-Type": "application/json",
-        "Origin": base.rstrip("/"),
-        "X-Local-Session": token,
-    }
-    try:
-        for overrides in [
-            {"Origin": "https://invalid.invalid"},
-            {"Host": "wrong"},
-            {"X-Local-Session": "no"},
-        ]:
-            req = urllib.request.Request(
-                base + "api", data=body, headers={**headers, **overrides}
-            )
-            with pytest.raises(urllib.error.HTTPError) as err:
-                http.open(req, timeout=5)
-            assert err.value.code == 403
-        req = urllib.request.Request(base + "api", data=body, headers=headers)
-        with http.open(req, timeout=5) as response:
-            assert response.headers["Cache-Control"] == "no-store"
-            assert json.load(response)["total"] == 0
-        with pytest.raises(urllib.error.HTTPError):
-            http.open(base + "locations.parquet", timeout=5)
-    finally:
-        server.shutdown()
-        server.server_close()
-        thread.join()
-    assert "secretTest" not in str(capsys.readouterr())

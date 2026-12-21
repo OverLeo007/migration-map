@@ -2,7 +2,6 @@ export type Topic = {
   id: string
   parent: string | null
   title: string
-  example?: string | null
   x: number
   y: number
 }
@@ -20,29 +19,14 @@ export type Cell = {
 export type Atlas = {
   formatVersion: number
   mapVersion: string
-  method: "fixture" | "tfidf" | "minilm"
-  coverage: "months" | "sample"
+  method: "minilm"
   series: Cell[]
   topics: Topic[]
-} & (
-  | { source: "synthetic" | "local", projectId: string, datasetId: string, runId: string }
-  | { source: "aggregate" }
-)
-export interface DataSource { load(): Promise<Atlas> }
-
-export const staticFiles: DataSource = {
-  async load() {
-    const embedded = document.querySelector("#offline-map")
-    if (embedded) return JSON.parse(embedded.textContent || "")
-    const response = await fetch(new URL("map.json", document.baseURI), { cache: "no-cache" })
-    if (!response.ok) throw new Error("map.json")
-    return response.json()
-  },
 }
 
 export const modes = { all: "Все записи", exact: "Без точных копий", mirror: "С учётом зеркала" }
 export const platforms = { telegram: "Telegram", youtube: "YouTube" }
-export const methods = { fixture: "Сценарий демо", tfidf: "TF-IDF + KMeans", minilm: "MiniLM + KMeans" }
+export const methods = { minilm: "MiniLM + KMeans" }
 export const palette = ["#008977", "#5d60d7", "#de7043", "#2279bc", "#c29021", "#aa5b9b", "#56874a", "#b25263"]
 export const fmt = (n: number) => n.toLocaleString("ru-RU")
 export const decimal = (n: number) => n.toLocaleString("ru-RU", {minimumFractionDigits: 1, maximumFractionDigits: 1})

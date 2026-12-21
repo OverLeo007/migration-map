@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronRight, MessageCircleQuestion } from "lucide-react"
+import { ArrowRight, ChevronRight } from "lucide-react"
 import { count, decimal, fmt, label, previous, share, type Topic, type Cell } from "./data"
 
 function Difference({ n, prev, selected, topics, row }: {
@@ -43,7 +43,6 @@ export function Details({ color, selected, root, topics, series, row, onOpen, on
       <Difference n={n} row={row} selected={selected} topics={topics} prev={previous(series, row)}/>
       {studyLink && <button className="textbtn" onClick={()=>document.getElementById("study")?.scrollIntoView()}>{studyLink}<ArrowRight size={16}/></button>}
     </div>
-    {selected.example && <div className="example"><span><MessageCircleQuestion size={15}/>Пример вопроса</span>{selected.example}</div>}
     <div className="chartblock">
       <div className="section-title"><h3>Доля по месяцам</h3><span>до {decimal(max*100)} %</span></div>
       <div className="chart" role="group" aria-label="Динамика доли">

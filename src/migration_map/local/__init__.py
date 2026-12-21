@@ -1,1 +1,1 @@
-"""Local-only research tools. Never part of the static map or publishing jobs."""
+"""Local analysis and self-contained HTML export."""

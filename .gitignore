@@ -19,6 +19,7 @@ tmp_write_check/*
 DS/
 
 # Migration Map keeps research data outside this repository.
+Migration-Map.html
 map-ui/node_modules/
 map-ui/dist/
 map-ui/.vite/
